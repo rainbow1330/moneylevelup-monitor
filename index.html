@@ -100,6 +100,30 @@
   .legend i.a { border-top: 1.5px dashed var(--muted); }
   .note-data { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
+  .compass { margin-bottom: 26px; }
+  .cp-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .cp-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 14.5px; }
+  .cp-body { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; margin-top: 18px; align-items: start; }
+  .gauge { text-align: center; }
+  .gauge svg { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; }
+  .gauge text { font-family: inherit; }
+  .g-score { font-size: 34px; font-weight: 800; margin-top: -6px; }
+  .g-score small { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .g-level { display: inline-block; font-weight: 800; font-size: 16px; padding: 4px 14px; border-radius: 99px; margin-top: 4px; }
+  .g-msg { margin-top: 14px; text-align: left; padding: 12px 14px; border-radius: 12px; font-size: 14.5px; }
+  .cp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .cp-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 0 8px 8px; border-bottom: 1px solid var(--line); }
+  .cp-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .cp-table td.v { font-weight: 700; white-space: nowrap; }
+  .cp-table .d { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .chip { display: inline-block; font-weight: 800; font-size: 13px; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .pbar { position: relative; height: 8px; border-radius: 99px; min-width: 70px;
+    background: linear-gradient(90deg, #E6EEF8, #F3F0EA 50%, #FBE7E6); }
+  .pbar i { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 2px solid #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 1px var(--ink); }
+  .pbar-k { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .cp-how { margin-top: 14px; font-size: 13px; color: var(--ink-2); background: var(--bg); border-radius: 12px; padding: 12px 14px; }
+  .cp-how b { color: var(--ink); }
+  .sec { font-size: 18px; font-weight: 800; margin: 6px 2px 14px; }
   footer { padding-top: 8px; padding-bottom: 48px; color: var(--muted); font-size: 13.5px; }
   footer .foot-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
   footer p { margin: 0; }
@@ -108,6 +132,7 @@
 
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; }
+    .cp-body { grid-template-columns: 1fr; gap: 18px; }
   }
   @media (max-width: 520px) {
     .wrap { padding-left: 18px; padding-right: 18px; }
@@ -118,6 +143,8 @@
     .seg button { flex: 1; padding: 8px 0; }
     .card { padding: 16px 14px 12px; }
     .now-v { font-size: 22px; }
+    .cp-table th.hide-m, .cp-table td.hide-m { display: none; }
+    .cp-table td, .cp-table th { padding-left: 4px; padding-right: 4px; }
     .stat-v { font-size: 14.5px; }
   }
 </style>
@@ -134,13 +161,15 @@
 </header>
 
 <main class="wrap">
+  <section class="card compass" id="compass" hidden></section>
+  <h2 class="sec">지표 한눈에 보기</h2>
   <div class="grid" id="grid"></div>
 </main>
 
 <footer class="wrap">
  <div class="foot-box">
   <p>이 페이지는 투자 권유가 아니라, 시장 상황을 차분하게 확인하기 위한 참고 자료예요.</p>
-  <p>데이터: Yahoo Finance(주가지수·달러 지수·VIX), 미국 세인트루이스 연준 FRED(금리·스프레드). 미국 휴장일에는 숫자가 바뀌지 않아요.</p>
+  <p>데이터: Yahoo Finance(주가지수·달러 지수·VIX), 미국 세인트루이스 연준 FRED(금리·스프레드), AAII(투자심리 설문), CBOE(풋콜 비율), FINRA(신용잔고). 미국 휴장일에는 숫자가 바뀌지 않아요.</p>
  </div>
 </footer>
 
@@ -161,6 +190,30 @@ const IND = [
     desc: "앞으로 한 달 동안 S&P 500이 <b>얼마나 출렁일지</b> 시장이 예상한 값이에요. 보통 20 아래는 평온, 30 위는 불안이 큰 시기로 봐요." },
   { id: "t10y2y", name: "장단기 금리차 (10년−2년)", ticker: "FRED · T10Y2Y", unit: "%p", dec: 2, chg: "pp", zero: true,
     desc: "10년물 금리에서 2년물 금리를 뺀 값이에요. <b>0 아래(역전)</b>는 과거 경기 침체 전에 자주 나타났지만, 시점을 알려 주는 도구는 아니에요." },
+  { id: "aaii", name: "불·베어 스프레드", ticker: "AAII 개인투자자 설문 · 매주 목요일", unit: "%p", dec: 1, chg: "pp", zero: true, zeroLabel: "0 (낙관 = 비관)",
+    desc: "미국 개인투자자에게 앞으로 6개월 주식이 오를지 묻고, <b>오른다는 사람 비율에서 내린다는 사람 비율을 뺀 값</b>이에요. 클수록 사람들이 낙관적이에요." },
+  { id: "putcall", name: "풋콜 비율 (10일 평균)", ticker: "CBOE 주식 옵션", unit: "pt", dec: 2, chg: "pp",
+    desc: "하락에 대비하는 옵션(풋)을 상승에 거는 옵션(콜)으로 나눈 값이에요. <b>높을수록 하락을 걱정</b>하고, 낮을수록 상승을 낙관한다는 뜻이에요.",
+    note: "하루 값은 들쭉날쭉해서 10일 평균으로 보여 줘요. 기록은 최근 5년치부터 쌓기 시작했어요." },
+  { id: "margin", name: "마진 데트 증가율", ticker: "FINRA 신용잔고 · 매월 발표", unit: "%", dec: 1, chg: "pp", zero: true, zeroLabel: "0 (1년 전과 같음)",
+    desc: "투자자들이 <b>빚을 내서 산 주식 규모</b>가 1년 전보다 얼마나 늘었는지예요. 크게 늘면 시장이 들떠 있고, 크게 줄면 겁먹고 빚을 갚는 중이라는 뜻이에요.",
+    note: "한 달 늦게 발표돼서, 날짜가 다른 지표보다 한 달쯤 이전이에요." },
+];
+
+// 머니레벨업 시장 온도 나침반: 지금 값이 최근 5년 중 어디쯤인지로 1~5점
+const COMPASS = [
+  { id: "aaii", dir: 1, name: "불·베어 스프레드" },
+  { id: "putcall", dir: -1, name: "풋콜 비율" },
+  { id: "vix", dir: -1, name: "VIX" },
+  { id: "margin", dir: 1, name: "마진 데트 증가율" },
+  { id: "hy", dir: -1, name: "하이일드 스프레드" },
+];
+const LEVELS = [
+  { n: "공포", c: "#4A7FC1", bg: "#E6EEF8", msg: "많은 사람이 겁먹은 시기예요. 뉴스를 보기 전에 내가 적어 둔 투자 원칙부터 다시 읽어 보세요." },
+  { n: "불안", c: "#86AEDB", bg: "#EEF3FA", msg: "걱정이 커지는 시기예요. 처음 정한 적립 계획을 그대로 지키고 있는지 확인해 보세요." },
+  { n: "중립", c: "#BDB6A6", bg: "#F3F0EA", msg: "어느 한쪽으로 크게 쏠리지 않은 시기예요. 평소 루틴대로 꾸준히 가면 돼요." },
+  { n: "과열", c: "#EE9F86", bg: "#FCEEE9", msg: "낙관이 커지는 시기예요. 내 자산 비중이 처음 정한 계획에서 벗어나지 않았는지 점검해 보세요." },
+  { n: "광기", c: "#D9534F", bg: "#FBE7E6", msg: "모두가 들떠 있는 시기예요. '이번엔 다르다'는 생각이 들 때일수록 원칙을 지켜 주세요." },
 ];
 
 const fmt = (v, d) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -280,7 +333,7 @@ function drawChart(card, ind, s, YEARS) {
   xt.forEach(d => { const x = X(d.getTime()); g += `<line class="tick" x1="${x}" x2="${x}" y1="${yb}" y2="${yb + 5}"/><text class="xlab" x="${x}" y="${yb + 19}">${xlab(d)}</text>`; });
   g += `<text class="unit" x="${M.l - 8}" y="10" text-anchor="end">${ind.unit === "pt" ? "" : "(" + ind.unit + ")"}</text>`;
   if (avg > y0 && avg < y1) g += `<line class="avg" x1="${M.l}" x2="${W - M.r}" y1="${Y(avg)}" y2="${Y(avg)}"/>`;
-  if (ind.zero && 0 > y0 && 0 < y1) g += `<line class="zero" x1="${M.l}" x2="${W - M.r}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W - M.r - 2}" y="${Y(0) - 5}" text-anchor="end" style="fill:#D9534F;font-weight:700">0 (역전 기준선)</text>`;
+  if (ind.zero && 0 > y0 && 0 < y1) g += `<line class="zero" x1="${M.l}" x2="${W - M.r}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W - M.r - 2}" y="${Y(0) - 5}" text-anchor="end" style="fill:#D9534F;font-weight:700">${ind.zeroLabel || "0 (역전 기준선)"}</text>`;
   g += `<path class="ar" d="${area}"/><path class="ln" d="${line}"/>`;
   g += `<line class="ax" x1="${M.l}" x2="${M.l}" y1="${M.t}" y2="${yb}"/><line class="ax" x1="${M.l}" x2="${W - M.r}" y1="${yb}" y2="${yb}"/>`;
   const lp = pts[pts.length - 1];
@@ -310,6 +363,72 @@ function drawChart(card, ind, s, YEARS) {
   hit.addEventListener("pointerleave", hide); hit.addEventListener("pointercancel", hide);
 }
 
+function scoreOf(s, dir) {
+  const lastD = parse(s.d[s.d.length - 1]);
+  const from = new Date(lastD); from.setUTCFullYear(from.getUTCFullYear() - 5);
+  const vals = []; for (let i = 0; i < s.d.length; i++) if (s.d[i] >= iso(from)) vals.push(s.v[i]);
+  const cur = s.v[s.v.length - 1];
+  const p = vals.filter(v => v <= cur).length / vals.length;          // 낮은 쪽부터 위치
+  const greed = dir > 0 ? p : 1 - vals.filter(v => v < cur).length / vals.length;
+  const yrs = (lastD - parse(s.d[s.d.length - vals.length])) / (365.25 * 864e5);
+  return { cur, p, greed, score: Math.min(5, 1 + Math.floor(greed * 5)), lastD, yrs };
+}
+
+function gaugeSvg(val) {               // val 1~5
+  const cx = 160, cy = 160, R = 130, r = 88;
+  const pt = (deg, rad) => [cx + rad * Math.cos(deg * Math.PI / 180), cy - rad * Math.sin(deg * Math.PI / 180)];
+  let g = "";
+  LEVELS.forEach((L, i) => {
+    const a0 = 180 - i * 36 - 1, a1 = 180 - (i + 1) * 36 + 1;
+    const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r), [x3, y3] = pt(a0, r);
+    g += `<path d="M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 0 0 ${x3},${y3} Z" fill="${L.c}"/>`;
+    const [tx, ty] = pt(180 - (i + 0.5) * 36, R + 16);
+    g += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#4B5563">${L.n}</text>`;
+  });
+  const ang = 180 - (val - 1) / 4 * 180;
+  const [nx, ny] = pt(ang, R - 10);
+  g += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/>`;
+  g += `<circle cx="${cx}" cy="${cy}" r="10" fill="#1F2A44"/><circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>`;
+  return `<svg viewBox="0 0 320 178" role="img" aria-label="시장 온도 나침반 ${val.toFixed(1)}점">${g}</svg>`;
+}
+
+function buildCompass(series) {
+  const rows = COMPASS.map(c => {
+    const ind = IND.find(x => x.id === c.id), s = series[c.id];
+    return s && s.v.length > 20 ? { c, ind, ...scoreOf(s, c.dir) } : { c, ind, missing: true };
+  });
+  const ok = rows.filter(r => !r.missing);
+  if (!ok.length) return;
+  const avg = ok.reduce((a, r) => a + r.score, 0) / ok.length;
+  const L = LEVELS[Math.min(4, Math.max(0, Math.round(avg) - 1))];
+  const el = document.getElementById("compass");
+  const u = ind => ind.unit === "pt" ? "" : ind.unit;
+  el.innerHTML = `
+    <div class="cp-head"><h2>머니레벨업 시장 온도 나침반</h2>
+      <p>지금 투자자들의 마음이 공포 쪽인지 광기 쪽인지, 5개 지표로 재 봤어요.</p></div>
+    <div class="cp-body">
+      <div class="gauge">
+        ${gaugeSvg(avg)}
+        <div class="g-score">${avg.toFixed(1)}<small> / 5</small></div>
+        <span class="g-level" style="background:${L.bg};color:#1F2A44">지금은 <span style="color:${L.c === "#BDB6A6" ? "#6B6455" : L.c}">${L.n}</span></span>
+        <div class="g-msg" style="background:${L.bg}">${L.msg}</div>
+      </div>
+      <div>
+        <table class="cp-table">
+          <thead><tr><th>지표</th><th>지금 값</th><th class="hide-m">최근 5년 중 위치</th><th>단계</th></tr></thead>
+          <tbody>${rows.map(r => r.missing ? `<tr><td>${r.c.name}</td><td colspan="3" style="color:var(--muted)">데이터 준비 중</td></tr>` : `
+            <tr><td>${r.c.name}<span class="d">${r.c.dir > 0 ? "높을수록 낙관" : "낮을수록 낙관"}</span></td>
+              <td class="v">${fmt(r.cur, r.ind.dec)}${u(r.ind)}<span class="d">${ko(r.lastD)}</span></td>
+              <td class="hide-m"><div class="pbar"><i style="left:${(r.greed * 100).toFixed(0)}%"></i></div><div class="pbar-k"><span>공포 쪽</span><span>광기 쪽</span></div></td>
+              <td><span class="chip" style="background:${LEVELS[r.score - 1].bg};color:#1F2A44">${r.score} · ${LEVELS[r.score - 1].n}</span></td></tr>`).join("")}
+          </tbody>
+        </table>
+        <div class="cp-how"><b>점수 매기는 법</b> · 지표마다 지금 값이 최근 5년 동안 어디쯤인지 봐요. 가장 낙관적인 20% 구간이면 광기(5점), 그다음 20%는 과열(4점), 가운데는 중립(3점), 그 아래는 불안(2점), 가장 겁먹은 20% 구간이면 공포(1점)예요. 바늘은 5개 점수의 평균이에요. 하이일드 스프레드는 데이터가 3년치라 3년 기준이에요.<br><b>매수·매도 신호가 아니라</b>, 시장 분위기에 휩쓸리지 않도록 확인하는 도구예요.</div>
+      </div>
+    </div>`;
+  el.hidden = false;
+}
+
 function drawAll() { document.querySelectorAll(".card").forEach(c => c._draw && c._draw()); }
 
 let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(drawAll, 80); });
@@ -318,6 +437,7 @@ fetch("data/data.json?v=" + Date.now()).then(r => r.json()).then(j => {
   DATA = j;
   const up = new Date(j.updated);
   document.getElementById("updated").textContent = "마지막 업데이트: " + up.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " (한국 시간)";
+  buildCompass(j.series);
   const grid = document.getElementById("grid");
   IND.forEach(ind => { const s = j.series[ind.id]; if (s && s.v.length) grid.appendChild(buildCard(ind, s)); });
   drawAll(); document.querySelectorAll(".chart").forEach(c => ro.observe(c));
