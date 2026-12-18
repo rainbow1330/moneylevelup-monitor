@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>머니레벨업 모니터링 노트</title>
+<meta name="description" content="장기투자자를 위한 시장 체온계. 매일 아침 자동으로 업데이트되는 미국 시장 핵심 지표.">
+<meta name="theme-color" content="#FAF6EE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C8C8C'/%3E%3Cpath d='M12 44l12-12 9 8 19-20' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #FAF6EE;
+    --card: #FFFFFF;
+    --ink: #1F2A44;
+    --ink-2: #4B5563;
+    --muted: #6B7280;
+    --line: #E8E2D6;
+    --grid: #EFEAE0;
+    --axis: #9CA3AF;
+    --accent: #1C8C8C;
+    --accent-soft: #E3F2F1;
+    --up: #1C8C8C;
+    --down: #D9534F;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-feature-settings: "tnum"; line-height: 1.55; word-break: keep-all;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  header.top { padding: 36px 0 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+  .brand svg { width: 26px; height: 26px; }
+  h1 { font-size: clamp(26px, 4.2vw, 38px); font-weight: 800; margin: 8px 0 6px; letter-spacing: -0.02em; }
+  .sub { color: var(--ink-2); margin: 0; font-size: 15.5px; }
+  .updated { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13.5px; color: var(--ink-2);
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+  .bar { position: sticky; top: 0; z-index: 5; background: rgba(250,246,238,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  .bar-label { font-size: 14px; color: var(--ink-2); font-weight: 600; }
+  .seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .seg button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-weight: 700; font-size: 14.5px;
+    padding: 8px 16px; border-radius: 9px; cursor: pointer; min-width: 56px; min-height: 40px; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  main { padding: 22px 0 40px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 20px 14px;
+    box-shadow: 0 1px 2px rgba(31,42,68,.04); display: flex; flex-direction: column; min-width: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .name { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+  .ticker { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .now { text-align: right; flex-shrink: 0; }
+  .now-v { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .now-v small { font-size: 15px; font-weight: 700; margin-left: 2px; color: var(--ink-2); }
+  .now-d { font-size: 12.5px; color: var(--muted); }
+  .desc { margin: 12px 0 14px; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; font-size: 14.5px; color: var(--ink); }
+  .desc b { color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .stat-k { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-v { font-size: 15.5px; font-weight: 700; white-space: nowrap; }
+  .pos { color: var(--up); } .neg { color: var(--down); }
+  .range { margin: 10px 0 2px; }
+  .range-k { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .range-track { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #E3F2F1, #EDE7DA); margin: 6px 0 4px; }
+  .range-pin { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: 3px solid #fff;
+    box-shadow: 0 0 0 1px var(--ink); transform: translate(-50%, -50%); }
+  .range-note { font-size: 12.5px; color: var(--ink-2); }
+  .chart { position: relative; margin-top: 10px; touch-action: pan-y; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart .gl { stroke: var(--grid); stroke-width: 1; }
+  .chart .ax { stroke: var(--axis); stroke-width: 1.5; }
+  .chart .tick { stroke: var(--axis); stroke-width: 1.5; }
+  .chart .zero { stroke: var(--down); stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .chart .avg { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 4; }
+  .chart text { font-size: 11.5px; fill: var(--ink-2); font-family: inherit; }
+  .chart .ylab { text-anchor: end; }
+  .chart .xlab { text-anchor: middle; }
+  .chart .unit { font-size: 11px; fill: var(--muted); font-weight: 600; }
+  .chart .ln { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .ar { fill: url(#fillGrad); }
+  .chart .cross { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+  .chart .pt { fill: var(--accent); stroke: #fff; stroke-width: 2.5; }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.35;
+    padding: 6px 9px; border-radius: 8px; white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity .1s; }
+  .tip b { font-size: 14px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--accent); vertical-align: middle; margin-right: 5px; }
+  .legend i.a { border-top: 1.5px dashed var(--muted); }
+  .note-data { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
+  footer p { margin: 4px 0; }
+  .err { background: #FDECEC; color: #8A2A27; border-radius: 12px; padding: 14px; }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 14px; }
+    header.top { padding-top: 24px; }
+    .bar-label { display: none; }
+    .bar .wrap { justify-content: center; }
+    .seg { width: 100%; }
+    .seg button { flex: 1; padding: 8px 0; }
+    .card { padding: 16px 14px 12px; }
+    .now-v { font-size: 22px; }
+    .stat-v { font-size: 14.5px; }
+  }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1C8C8C"/><path d="M12 44l12-12 9 8 19-20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    머니레벨업
+  </div>
+  <h1>머니레벨업 모니터링 노트</h1>
+  <p class="sub">흔들리는 시장에서 내 기준을 지키기 위한 시장 체온계예요. 매일 아침 자동으로 새 숫자로 바뀌어요.</p>
+  <div class="updated"><span class="dot"></span><span id="updated">불러오는 중…</span></div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <span class="bar-label">그래프 기간</span>
+    <div class="seg" role="group" aria-label="그래프 기간 선택">
+      <button type="button" data-y="1" aria-pressed="true">1년</button>
+      <button type="button" data-y="3" aria-pressed="false">3년</button>
+      <button type="button" data-y="5" aria-pressed="false">5년</button>
+      <button type="button" data-y="10" aria-pressed="false">10년</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="wrap">
+  <p>이 페이지는 투자 권유가 아니라, 시장 상황을 차분하게 확인하기 위한 참고 자료예요.</p>
+  <p>데이터: Yahoo Finance(주가지수·달러 지수·VIX), 미국 세인트루이스 연준 FRED(금리·스프레드). 미국 휴장일에는 숫자가 바뀌지 않아요.</p>
+</footer>
+
+<script>
+const IND = [
+  { id: "sp500", name: "S&P 500", ticker: "미국 대표 기업 500곳", unit: "pt", dec: 0, chg: "pct",
+    desc: "<b>미국 주식시장 전체의 온도계</b>예요. 미국을 대표하는 큰 기업 500곳의 주가를 하나로 묶은 지수예요." },
+  { id: "ndx", name: "나스닥 100", ticker: "미국 기술 대기업 100곳", unit: "pt", dec: 0, chg: "pct",
+    desc: "애플·엔비디아 같은 <b>기술 대기업 100곳</b>을 묶은 지수예요. S&P 500보다 오를 때도 내릴 때도 움직임이 더 커요." },
+  { id: "us10y", name: "미국 10년물 국채 금리", ticker: "FRED · DGS10", unit: "%", dec: 2, chg: "pp",
+    desc: "미국 정부가 10년 동안 돈을 빌릴 때 내는 이자예요. <b>세계 돈값의 기준</b>이라, 오르면 대출·기업 자금 비용이 함께 올라가요." },
+  { id: "dxy", name: "달러 지수", ticker: "DXY · 주요 6개 통화 대비", unit: "pt", dec: 1, chg: "pct",
+    desc: "유로·엔 등 주요 통화와 비교한 <b>달러의 힘</b>이에요. 높을수록 달러가 강하다는 뜻이고, 원·달러 환율과도 함께 움직이는 편이에요." },
+  { id: "hy", name: "하이일드 스프레드", ticker: "FRED · BAMLH0A0HYM2", unit: "%p", dec: 2, chg: "pp",
+    desc: "신용이 낮은 회사가 국채보다 <b>이자를 얼마나 더 내야 하는지</b>예요. 숫자가 커지면 시장이 기업 부도 위험을 더 걱정한다는 뜻이에요.",
+    note: "무료 공개 데이터는 최근 3년치만 제공돼요. 이 페이지가 매일 기록을 쌓아서 앞으로 기간이 점점 길어져요." },
+  { id: "vix", name: "VIX 변동성 지수", ticker: "'공포지수'", unit: "pt", dec: 1, chg: "pp",
+    desc: "앞으로 한 달 동안 S&P 500이 <b>얼마나 출렁일지</b> 시장이 예상한 값이에요. 보통 20 아래는 평온, 30 위는 불안이 큰 시기로 봐요." },
+  { id: "t10y2y", name: "장단기 금리차 (10년−2년)", ticker: "FRED · T10Y2Y", unit: "%p", dec: 2, chg: "pp", zero: true,
+    desc: "10년물 금리에서 2년물 금리를 뺀 값이에요. <b>0 아래(역전)</b>는 과거 경기 침체 전에 자주 나타났지만, 시점을 알려 주는 도구는 아니에요." },
+];
+
+const fmt = (v, d) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const parse = s => new Date(s + "T00:00:00Z");
+const ko = d => `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`;
+let DATA = null, YEARS = 1;
+
+function valueAt(s, target) {            // 기준일 이전 가장 가까운 값
+  let lo = 0, hi = s.d.length - 1, ans = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (s.d[m] <= target) { ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans < 0 ? null : s.v[ans];
+}
+function iso(d) { return d.toISOString().slice(0, 10); }
+
+function buildCard(ind, s) {
+  const last = s.v.length - 1, cur = s.v[last], lastD = parse(s.d[last]);
+  const yAgo = new Date(lastD); yAgo.setUTCFullYear(yAgo.getUTCFullYear() - 1);
+  const prev = valueAt(s, iso(yAgo));
+  const first = parse(s.d[0]);
+  const spanY = (lastD - first) / (365.25 * 864e5);
+  const full = spanY >= 9.5;
+  const avg = s.v.reduce((a, b) => a + b, 0) / s.v.length;
+  const min = Math.min(...s.v), max = Math.max(...s.v);
+  const pos = max > min ? (cur - min) / (max - min) : 0.5;
+  const below = s.v.filter(v => v <= cur).length / s.v.length;
+  const periodLabel = full ? "10년" : `최근 ${Math.round(spanY)}년`;
+
+  let chgHtml = "—";
+  if (prev != null) {
+    if (ind.chg === "pct") { const p = (cur / prev - 1) * 100; chgHtml = `<span class="${p >= 0 ? "pos" : "neg"}">${p >= 0 ? "▲" : "▼"} ${fmt(Math.abs(p), 1)}%</span>`; }
+    else { const p = cur - prev; chgHtml = `<span class="${p >= 0 ? "pos" : "neg"}">${p >= 0 ? "▲" : "▼"} ${fmt(Math.abs(p), ind.dec)}${ind.unit === "pt" ? "" : "%p"}</span>`; }
+  }
+  const u = ind.unit === "pt" ? "" : ind.unit;
+  const el = document.createElement("section");
+  el.className = "card";
+  el.innerHTML = `
+    <div class="card-head">
+      <div><h2 class="name">${ind.name}</h2><div class="ticker">${ind.ticker}</div></div>
+      <div class="now"><div class="now-v">${fmt(cur, ind.dec)}<small>${u}</small></div><div class="now-d">${ko(lastD)} 기준</div></div>
+    </div>
+    <p class="desc">${ind.desc}</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-k">1년 전</div><div class="stat-v">${prev != null ? fmt(prev, ind.dec) + u : "—"}</div></div>
+      <div class="stat"><div class="stat-k">1년 전보다</div><div class="stat-v">${chgHtml}</div></div>
+      <div class="stat"><div class="stat-k">${periodLabel} 평균</div><div class="stat-v">${fmt(avg, ind.dec)}${u}</div></div>
+    </div>
+    <div class="range" aria-label="${periodLabel} 범위 안에서 지금 위치">
+      <div class="range-k"><span>${periodLabel} 최저 ${fmt(min, ind.dec)}${u}</span><span>최고 ${fmt(max, ind.dec)}${u}</span></div>
+      <div class="range-track"><span class="range-pin" style="left:${(pos * 100).toFixed(1)}%"></span></div>
+      <div class="range-note">지금 값은 ${periodLabel} 동안의 날들 중 <b>${Math.round(below * 100)}%</b>보다 높거나 같아요.</div>
+    </div>
+    <div class="chart"><svg role="img" aria-label="${ind.name} 그래프"></svg><div class="tip"></div></div>
+    <div class="legend"><span><i></i>${ind.name}</span><span><i class="a"></i>${periodLabel} 평균</span></div>
+    ${ind.note ? `<div class="note-data">※ ${ind.note}</div>` : ""}`;
+  el._draw = () => drawChart(el.querySelector(".chart"), ind, s, avg);
+  return el;
+}
+
+function niceStep(range, n) {
+  const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+
+function drawChart(box, ind, s, avg) {
+  const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
+  const W = Math.round(box.getBoundingClientRect().width), H = window.innerWidth <= 520 ? 220 : 250;
+  const lastD = parse(s.d[s.d.length - 1]);
+  const from = new Date(lastD); from.setUTCFullYear(from.getUTCFullYear() - YEARS);
+  let idx = []; for (let i = 0; i < s.d.length; i++) if (s.d[i] >= iso(from)) idx.push(i);
+  // 기간이 길면 점을 솎아서 가볍게
+  const step = Math.max(1, Math.floor(idx.length / 520));
+  if (step > 1) { const last = idx[idx.length - 1]; idx = idx.filter((_, k) => k % step === 0); if (idx[idx.length - 1] !== last) idx.push(last); }
+  const pts = idx.map(i => ({ t: parse(s.d[i]).getTime(), v: s.v[i], d: s.d[i] }));
+  const t0 = from.getTime(), t1 = lastD.getTime();
+
+  let vmin = Math.min(...pts.map(p => p.v)), vmax = Math.max(...pts.map(p => p.v));
+  if (ind.zero) { vmin = Math.min(vmin, 0); vmax = Math.max(vmax, 0); }
+  const pad = (vmax - vmin) * 0.08 || 1; vmin -= pad; vmax += pad;
+  const ystep = niceStep(vmax - vmin, W < 420 ? 4 : 5);
+  const y0 = Math.floor(vmin / ystep) * ystep, y1 = Math.ceil(vmax / ystep) * ystep;
+  const ydec = ystep >= 1 ? 0 : ystep >= 0.1 ? 1 : 2;
+  const ylabels = []; for (let v = y0; v <= y1 + ystep / 2; v += ystep) ylabels.push(+v.toFixed(6));
+  const lblW = Math.max(...ylabels.map(v => fmt(v, ydec).length)) * 7 + 12;
+  const M = { l: Math.max(36, lblW), r: 10, t: 28, b: 28 };
+  const X = t => M.l + (t - t0) / (t1 - t0) * (W - M.l - M.r);
+  const Y = v => M.t + (1 - (v - y0) / (y1 - y0)) * (H - M.t - M.b);
+
+  // x축 눈금: 1년=2개월마다, 3년=6개월, 5·10년=1년(10년은 2년)
+  const xt = []; const mStep = YEARS === 1 ? (W < 420 ? 3 : 2) : YEARS === 3 ? (W < 420 ? 12 : 6) : YEARS === 5 ? 12 : (W < 420 ? 36 : 24);
+  const c = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
+  while (c.getTime() <= t1) {
+    const m = c.getUTCMonth();
+    if ((mStep >= 12 ? m === 0 && (c.getUTCFullYear() % (mStep / 12) === 0) : m % mStep === 0)) xt.push(new Date(c));
+    c.setUTCMonth(c.getUTCMonth() + 1);
+  }
+  const xlab = d => YEARS === 1 ? (d.getUTCMonth() === 0 ? `${d.getUTCFullYear()}.1` : `${d.getUTCMonth() + 1}월`)
+                  : YEARS === 3 ? (d.getUTCMonth() === 0 ? `${d.getUTCFullYear()}` : `${String(d.getUTCFullYear()).slice(2)}.${d.getUTCMonth() + 1}`)
+                  : `${d.getUTCFullYear()}`;
+
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
+  const area = `${line}L${X(pts[pts.length - 1].t).toFixed(1)},${Y(y0)}L${X(pts[0].t).toFixed(1)},${Y(y0)}Z`;
+  const yb = H - M.b;
+  let g = `<defs><linearGradient id="fillGrad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1C8C8C" stop-opacity=".16"/><stop offset="1" stop-color="#1C8C8C" stop-opacity="0"/></linearGradient></defs>`;
+  ylabels.forEach(v => { g += `<line class="gl" x1="${M.l}" x2="${W - M.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ylab" x="${M.l - 8}" y="${Y(v) + 4}">${fmt(v, ydec)}</text>`; });
+  xt.forEach(d => { const x = X(d.getTime()); g += `<line class="tick" x1="${x}" x2="${x}" y1="${yb}" y2="${yb + 5}"/><text class="xlab" x="${x}" y="${yb + 19}">${xlab(d)}</text>`; });
+  g += `<text class="unit" x="${M.l - 8}" y="10" text-anchor="end">${ind.unit === "pt" ? "" : "(" + ind.unit + ")"}</text>`;
+  if (avg > y0 && avg < y1) g += `<line class="avg" x1="${M.l}" x2="${W - M.r}" y1="${Y(avg)}" y2="${Y(avg)}"/>`;
+  if (ind.zero && 0 > y0 && 0 < y1) g += `<line class="zero" x1="${M.l}" x2="${W - M.r}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W - M.r - 2}" y="${Y(0) - 5}" text-anchor="end" style="fill:#D9534F;font-weight:700">0 (역전 기준선)</text>`;
+  g += `<path class="ar" d="${area}"/><path class="ln" d="${line}"/>`;
+  g += `<line class="ax" x1="${M.l}" x2="${M.l}" y1="${M.t}" y2="${yb}"/><line class="ax" x1="${M.l}" x2="${W - M.r}" y1="${yb}" y2="${yb}"/>`;
+  const lp = pts[pts.length - 1];
+  g += `<circle class="pt" cx="${X(lp.t)}" cy="${Y(lp.v)}" r="4.5"/>`;
+  g += `<g class="hover" style="display:none"><line class="cross" y1="${M.t}" y2="${yb}"/><circle class="pt" r="5.5"/></g>`;
+  g += `<rect x="${M.l}" y="0" width="${W - M.l - M.r}" height="${H}" fill="transparent" class="hit"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  svg.innerHTML = g;
+
+  const hov = svg.querySelector(".hover"), cross = hov.querySelector("line"), dot = hov.querySelector("circle");
+  const u = ind.unit === "pt" ? "" : ind.unit;
+  const show = e => {
+    const r = svg.getBoundingClientRect(), x = e.clientX - r.left;
+    const t = t0 + (x - M.l) / (W - M.l - M.r) * (t1 - t0);
+    let lo = 0, hi = pts.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m].t < t) lo = m; else hi = m; }
+    const p = Math.abs(pts[lo].t - t) < Math.abs(pts[hi].t - t) ? pts[lo] : pts[hi];
+    const px = X(p.t), py = Y(p.v);
+    hov.style.display = ""; cross.setAttribute("x1", px); cross.setAttribute("x2", px); dot.setAttribute("cx", px); dot.setAttribute("cy", py);
+    tip.innerHTML = `${ko(parse(p.d))}<br><b>${fmt(p.v, ind.dec)}${u}</b>`;
+    const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(px, tw / 2 + 2), W - tw / 2 - 2) + "px";
+    tip.style.top = Math.max(0, py - 52) + "px"; tip.style.opacity = 1;
+  };
+  const hide = () => { hov.style.display = "none"; tip.style.opacity = 0; };
+  const hit = svg.querySelector(".hit");
+  hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show);
+  hit.addEventListener("pointerleave", hide); hit.addEventListener("pointercancel", hide);
+}
+
+function drawAll() { document.querySelectorAll(".card").forEach(c => c._draw && c._draw()); }
+
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  YEARS = +b.dataset.y;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  drawAll();
+}));
+let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(drawAll, 80); });
+
+fetch("data/data.json?v=" + Date.now()).then(r => r.json()).then(j => {
+  DATA = j;
+  const up = new Date(j.updated);
+  document.getElementById("updated").textContent = "마지막 업데이트: " + up.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " (한국 시간)";
+  const grid = document.getElementById("grid");
+  IND.forEach(ind => { const s = j.series[ind.id]; if (s && s.v.length) grid.appendChild(buildCard(ind, s)); });
+  drawAll(); document.querySelectorAll(".chart").forEach(c => ro.observe(c));
+}).catch(() => {
+  document.getElementById("grid").innerHTML = '<div class="err">데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>';
+});
+</script>
+</body>
+</html>
