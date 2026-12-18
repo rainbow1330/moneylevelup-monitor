@@ -1,20 +1,60 @@
-## FINRA margin page
-https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics
-status=200 bytes=88196
-b'<!DOCTYPE html>\n<html lang="en" dir="ltr" prefix="og: https://ogp.me/ns#">\n  <head>\n                <script type="text/javascript" src="https://cdn-prod.securiti.ai/consent/auto_blocking/501c3c87-fff4-47b8-be63-3ceb35f6918e/35971edc-c73b-4891-b7f5-615519030771.js"></script>\n            <script type='
+FINRA sheet Customer Margin Balances shape=(359, 4)
+  Year-Month  Debit Balances in Customers' Securities Margin Accounts  Free Credit Balances in Customers' Cash Accounts  Free Credit Balances in Customers' Securities Margin Accounts
+0    2026-11                                                  1360714                                            214410                                                       212700.0
+1    2026-10                                                  1448360                                            210290                                                       212890.0
+2    2026-09                                                  1480054                                            215328                                                       218581.0
+3    2026-08                                                  1453832                                            207641                                                       217499.0
+    Year-Month  Debit Balances in Customers' Securities Margin Accounts  Free Credit Balances in Customers' Cash Accounts  Free Credit Balances in Customers' Securities Margin Accounts
+356    1997-03                                                   104835                                             69553                                                            NaN
+357    1997-02                                                   103886                                             67058                                                            NaN
+358    1997-01                                                   103337                                             68856                                                            NaN
 
-FINRA links: [b'/sites/default/files/2021-03/margin-statistics.xlsx']
-## FINRA file
-https://www.finra.org/sites/default/files/2021-03/margin-statistics.xlsx
-status=200 bytes=20537
-b'PK\x03\x04\x14\x00\x06\x00\x08\x00\x00\x00!\x00\x9c\xd7\xfc\xa8^\x01\x00\x00<\x04\x00\x00\x13\x00\xcf\x01[Content_Types].xml \xa2\xcb\x01(\xa0\x00\x02\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+AAII sheet SENTIMENT shape=(2271, 14)
+                    0        1        2                                                                                                                    3      4        5          6         7          8           9        10       11       12   13
+0                  NaN      NaN      NaN  American Association of Individual Investors 625 N. Michigan Ave., Chicago, IL. 60611; (312) 280-0170; www.aaii.com    NaN      NaN        NaN       NaN        NaN         NaN      NaN      NaN      NaN  NaN
+1                  NaN      NaN      NaN                                                                                                                  NaN    NaN  Bullish        NaN       NaN    Bullish     Bullish  S&P 500  S&P 500  S&P 500  NaN
+2             Reported      NaN      NaN                                                                                                                  NaN    NaN   8-week  Bull-Bear   Bullish    Average     Average   Weekly   Weekly   Weekly  NaN
+3                 Date  Bullish  Neutral                                                                                                              Bearish  Total  Mov Avg     Spread   Average  +St. Dev.  - St. Dev.     High      Low    Close  NaN
+4                  NaN      NaN      NaN                                                                                                                  NaN    NaN      NaN        NaN       NaN        NaN         NaN      NaN      NaN      NaN  NaN
+5  1987-06-26 00:00:00      NaN      NaN                                                                                                                  NaN    NaN      NaN        NaN  0.375988   0.475471    0.276505      NaN      NaN      NaN  NaN
+6  1987-07-17 00:00:00      NaN      NaN                                                                                                                  NaN    NaN      NaN        NaN  0.375988   0.475471    0.276505   314.59   307.63   314.59  NaN
+7  1987-07-24 00:00:00     0.36      0.5                                                                                                                 0.14      1      NaN       0.22  0.375988   0.475471    0.276505   311.39   307.81   309.27  NaN
+             0   1   2   3    4   5   6    7    8    9   10  11  12   13
+2266  Count '21  51  51  51  NaN  51  51  NaN  NaN  NaN  51  51  51  NaN
+2267  Count '22  52  52  52  NaN  52  52  NaN  NaN  NaN  52  52  52  NaN
+2268  Count '23  52  52  52  NaN  52  52  NaN  NaN  NaN  52  52  52  NaN
+2269  Count '24  51  51  51  NaN  51  51  NaN  NaN  NaN  51  51  51    x
+2270  Count '25  52  52  52  NaN  52  52  NaN  NaN  NaN  52  52  52    x
 
-## AAII sentiment file
-https://www.aaii.com/files/surveys/sentiment.xls
-status=200 bytes=1322496
-b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00>\x00\x03\x00\xfe\xff\t\x00\x06\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x15\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00\x00\x00\x10\x00\x00\xf8\t\x00\x00\x01\x00\x00\x00\xfe\xff\xff\xff\x00\x00\x00\x00\x00\x00\x00\x00d\x00\x00\x00\xe5\x00\x00\x00f\x01\x00\x00\xe7\x01\x00\x00h\x02\x00\x00\xe9\x02\x00\x00j\x03\x00\x00\xeb\x03\x00\x00l\x04\x00\x00\xed\x04\x00\x00n\x05\x00\x00\xef\x05\x00\x00p\x06\x00\x00\xf1\x06\x00\x00r\x07\x00\x00\xf3\x07\x00\x00t\x08\x00\x00\xf5\x08\x00\x00v\t\x00\x00\xfc\t\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff'
+AAII sheet CHART shape=(47, 11)
+   0   1    2   3   4   5   6   7   8   9                                                              10
+0 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                            NaN
+1 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN  American Association of Individual Investors Sentiment Survey
+2 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN           Phone: 800/428-2244, Fax: 312/280-1625, www.aaii.com
+3 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                        S&P 500
+4 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                            NaN
+5 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                            NaN
+6 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                            NaN
+7 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                            NaN
+    0   1    2   3   4   5   6   7   8   9                                                              10
+1  NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN  American Association of Individual Investors Sentiment Survey
+2  NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN           Phone: 800/428-2244, Fax: 312/280-1625, www.aaii.com
+3  NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                        S&P 500
+27 NaN NaN  NaN NaN NaN NaN NaN NaN NaN NaN                                                Percent Bullish
+46 NaN NaN    ` NaN NaN NaN NaN NaN NaN NaN                                                            NaN
 
-## CBOE daily stats
-https://cdn.cboe.com/data/us/options/market_statistics/daily/2026-12-17_daily_options
-status=200 bytes=7661
-b'{\n  "ratios": [\n    {\n      "name": "TOTAL PUT/CALL RATIO",\n      "value": "0.73"\n    },\n    {\n      "name": "INDEX PUT/CALL RATIO",\n      "value": "0.81"\n    },\n    {\n      "name": "EXCHANGE TRADED PRODUCTS PUT/CALL RATIO",\n      "value": "0.75"\n    },\n    {\n      "name": "EQUITY PUT/CALL RATIO",\n '
+AAII sheet Terms of Service shape=(0, 0)
+Empty DataFrame
+Columns: []
+Index: []
+Empty DataFrame
+Columns: []
+Index: []
+
+CBOE 2023-12-15: [{"name": "TOTAL PUT/CALL RATIO", "value": "0.77"}, {"name": "INDEX PUT/CALL RATIO", "value": "1.01"}, {"name": "EXCHANGE TRADED PRODUCTS PUT/CALL RATIO", "value": "0.73"}, {"name": "EQUITY PUT/CALL RATIO", "value": "0.53"}, {"name": "CBOE VOLATILITY INDEX (VIX) PUT/CALL RATIO", "value": "0.22"}, {"
+
+CBOE 2020-12-15: [{"name": "TOTAL PUT/CALL RATIO", "value": "0.91"}, {"name": "INDEX PUT/CALL RATIO", "value": "1.78"}, {"name": "EXCHANGE TRADED PRODUCTS PUT/CALL RATIO", "value": "1.28"}, {"name": "EQUITY PUT/CALL RATIO", "value": "0.43"}, {"name": "CBOE VOLATILITY INDEX (VIX) PUT/CALL RATIO", "value": "1.58"}, {"
+
+CBOE 2019-10-15: [{"name": "TOTAL PUT/CALL RATIO", "value": "1.01"}, {"name": "INDEX PUT/CALL RATIO", "value": "1.60"}, {"name": "EXCHANGE TRADED PRODUCTS PUT/CALL RATIO", "value": "0.98"}, {"name": "EQUITY PUT/CALL RATIO", "value": "0.55"}, {"name": "CBOE VOLATILITY INDEX (VIX) PUT/CALL RATIO", "value": "1.14"}, {"
+
+CBOE 2016-12-15: 403
