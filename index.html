@@ -83,7 +83,7 @@
   .chart .ax { stroke: var(--axis); stroke-width: 1.5; }
   .chart .tick { stroke: var(--axis); stroke-width: 1.5; }
   .chart .zero { stroke: var(--down); stroke-width: 1.2; stroke-dasharray: 4 4; }
-  .chart .avg { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 4; }
+  .chart .avg { stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 4 4; }
   .chart text { font-size: 11.5px; fill: var(--ink-2); font-family: inherit; }
   .chart .ylab { text-anchor: end; }
   .chart .xlab { text-anchor: middle; }
@@ -209,10 +209,10 @@ function buildCard(ind, s) {
     </div>
     <div class="chart-top"><span class="lbl">그래프 기간</span><div class="seg" role="group" aria-label="${ind.name} 그래프 기간 선택">${[1,3,5,10].map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===1}">${y}년</button>`).join("")}</div></div>
     <div class="chart"><svg role="img" aria-label="${ind.name} 그래프"></svg><div class="tip"></div></div>
-    <div class="legend"><span><i></i>${ind.name}</span><span><i class="a"></i>${periodLabel} 평균</span></div>
+    <div class="legend"><span><i></i>${ind.name}</span><span><i class="a"></i><span class="avg-lbl">1년 평균</span></span></div>
     ${ind.note ? `<div class="note-data">※ ${ind.note}</div>` : ""}`;
   el._years = 1;
-  el._draw = () => drawChart(el.querySelector(".chart"), ind, s, avg, el._years);
+  el._draw = () => drawChart(el, ind, s, el._years);
   el.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
     el._years = +b.dataset.y;
     el.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -226,12 +226,17 @@ function niceStep(range, n) {
   return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
 }
 
-function drawChart(box, ind, s, avg, YEARS) {
+function drawChart(card, ind, s, YEARS) {
+  const box = card.querySelector(".chart");
   const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
   const W = Math.round(box.getBoundingClientRect().width), H = window.innerWidth <= 520 ? 220 : 250;
   const lastD = parse(s.d[s.d.length - 1]);
   const from = new Date(lastD); from.setUTCFullYear(from.getUTCFullYear() - YEARS);
   let idx = []; for (let i = 0; i < s.d.length; i++) if (s.d[i] >= iso(from)) idx.push(i);
+  // 고른 기간의 평균 (솎기 전 전체 일별 값 기준)
+  const avg = idx.reduce((a, i) => a + s.v[i], 0) / idx.length;
+  const haveY = (lastD - parse(s.d[idx[0]])) / (365.25 * 864e5);
+  card.querySelector(".avg-lbl").textContent = (haveY < YEARS - 0.5 ? `최근 ${Math.round(haveY)}년` : `${YEARS}년`) + ` 평균 ${fmt(avg, ind.dec)}${ind.unit === "pt" ? "" : ind.unit}`;
   // 기간이 길면 점을 솎아서 가볍게
   const step = Math.max(1, Math.floor(idx.length / 520));
   if (step > 1) { const last = idx[idx.length - 1]; idx = idx.filter((_, k) => k % step === 0); if (idx[idx.length - 1] !== last) idx.push(last); }
