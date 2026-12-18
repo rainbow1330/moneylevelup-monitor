@@ -123,7 +123,23 @@
   .pbar-k { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
   .cp-how { margin-top: 14px; font-size: 13px; color: var(--ink-2); background: var(--bg); border-radius: 12px; padding: 12px 14px; }
   .cp-how b { color: var(--ink); }
-  .sec { font-size: 18px; font-weight: 800; margin: 6px 2px 14px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .quick a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; font-size: 14.5px; font-weight: 700; min-height: 40px; }
+  .quick a:hover { border-color: var(--accent); color: var(--accent); }
+  .quick a .n { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .compass, .cat { scroll-margin-top: 16px; }
+  .cat { margin-bottom: 30px; }
+  .cat-head { margin: 4px 2px 14px; }
+  .cat-head h2 { font-size: 20px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .cat-head h2 .ic { font-size: 20px; }
+  .cat-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 14.5px; }
+  .to-top { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 10; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--accent); color: #fff; font: inherit; font-size: 11.5px; font-weight: 700; box-shadow: 0 6px 16px rgba(31,42,68,.18);
+    opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+  .to-top svg { width: 22px; height: 22px; margin-bottom: -2px; }
   footer { padding-top: 8px; padding-bottom: 48px; color: var(--muted); font-size: 13.5px; }
   footer .foot-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
   footer p { margin: 0; }
@@ -143,6 +159,10 @@
     .seg button { flex: 1; padding: 8px 0; }
     .card { padding: 16px 14px 12px; }
     .now-v { font-size: 22px; }
+    .quick { display: grid; grid-template-columns: 1fr 1fr; }
+    .quick a { justify-content: center; padding: 9px 8px; font-size: 14px; }
+    .quick a.main { grid-column: 1 / -1; }
+    .to-top { right: 14px; width: 52px; height: 52px; }
     .cp-table th.hide-m, .cp-table td.hide-m { display: none; }
     .cp-table td, .cp-table th { padding-left: 4px; padding-right: 4px; }
     .stat-v { font-size: 14.5px; }
@@ -161,10 +181,15 @@
 </header>
 
 <main class="wrap">
+  <nav class="quick" id="quick" aria-label="카테고리 바로가기"></nav>
   <section class="card compass" id="compass" hidden></section>
-  <h2 class="sec">지표 한눈에 보기</h2>
-  <div class="grid" id="grid"></div>
+  <div id="cats"></div>
 </main>
+
+<button type="button" class="to-top" id="toTop" aria-label="맨 위로">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>위로</span>
+</button>
 
 <footer class="wrap">
  <div class="foot-box">
@@ -198,6 +223,13 @@ const IND = [
   { id: "margin", name: "마진 데트 증가율", ticker: "FINRA 신용잔고 · 매월 발표", unit: "%", dec: 1, chg: "pp", zero: true, zeroLabel: "0 (1년 전과 같음)",
     desc: "투자자들이 <b>빚을 내서 산 주식 규모</b>가 1년 전보다 얼마나 늘었는지예요. 크게 늘면 시장이 들떠 있고, 크게 줄면 겁먹고 빚을 갚는 중이라는 뜻이에요.",
     note: "한 달 늦게 발표돼서, 날짜가 다른 지표보다 한 달쯤 이전이에요." },
+];
+
+const CATS = [
+  { id: "cat-stock", ic: "📈", name: "주식시장 흐름", desc: "미국 주식시장이 지금 어디쯤 와 있는지 봐요.", ids: ["sp500", "ndx"] },
+  { id: "cat-rate", ic: "🏦", name: "금리와 달러", desc: "돈의 값과 달러의 힘이에요. 모든 자산 가격의 바탕이 돼요.", ids: ["us10y", "t10y2y", "dxy"] },
+  { id: "cat-risk", ic: "🌡️", name: "위험 신호", desc: "시장이 얼마나 불안해하고, 기업 부도를 얼마나 걱정하는지 봐요.", ids: ["vix", "hy"] },
+  { id: "cat-mood", ic: "💭", name: "투자 심리", desc: "개인투자자들이 낙관하는지 비관하는지, 빚을 얼마나 내고 있는지 봐요.", ids: ["aaii", "putcall", "margin"] },
 ];
 
 // 머니레벨업 시장 온도 나침반: 지금 값이 최근 5년 중 어디쯤인지로 1~5점
@@ -431,6 +463,10 @@ function buildCompass(series) {
 
 function drawAll() { document.querySelectorAll(".card").forEach(c => c._draw && c._draw()); }
 
+const toTop = document.getElementById("toTop");
+toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+window.addEventListener("scroll", () => toTop.classList.toggle("show", window.scrollY > 500), { passive: true });
+document.documentElement.style.scrollBehavior = "smooth";
 let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(drawAll, 80); });
 
 fetch("data/data.json?v=" + Date.now()).then(r => r.json()).then(j => {
@@ -438,9 +474,18 @@ fetch("data/data.json?v=" + Date.now()).then(r => r.json()).then(j => {
   const up = new Date(j.updated);
   document.getElementById("updated").textContent = "마지막 업데이트: " + up.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" }) + " (한국 시간)";
   buildCompass(j.series);
-  const grid = document.getElementById("grid");
-  IND.forEach(ind => { const s = j.series[ind.id]; if (s && s.v.length) grid.appendChild(buildCard(ind, s)); });
-  drawAll(); document.querySelectorAll(".chart").forEach(c => ro.observe(c));
+  const cats = document.getElementById("cats"), quick = document.getElementById("quick");
+  quick.innerHTML = `<a href="#compass" class="main">🧭 시장 온도 나침반</a>` + CATS.map(c => `<a href="#${c.id}">${c.ic} ${c.name} <span class="n">${c.ids.length}</span></a>`).join("");
+  CATS.forEach(c => {
+    const sec = document.createElement("section");
+    sec.className = "cat"; sec.id = c.id;
+    sec.innerHTML = `<div class="cat-head"><h2><span class="ic">${c.ic}</span>${c.name}</h2><p>${c.desc}</p></div><div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+    c.ids.forEach(id => { const ind = IND.find(x => x.id === id), s = j.series[id]; if (ind && s && s.v.length) grid.appendChild(buildCard(ind, s)); });
+    cats.appendChild(sec);
+  });
+  drawAll(); if (location.hash) { const t = document.querySelector(location.hash); if (t) setTimeout(() => t.scrollIntoView(), 50); }
+  document.querySelectorAll(".chart").forEach(c => ro.observe(c));
 }).catch(() => {
   document.getElementById("grid").innerHTML = '<div class="err">데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</div>';
 });
