@@ -71,7 +71,7 @@
   .stat-k { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stat-v { font-size: 15.5px; font-weight: 700; white-space: nowrap; }
   .pos { color: var(--up); } .neg { color: var(--down); }
-  .range { margin: 10px 0 2px; }
+  .range { margin: 12px 0 2px; }
   .range-k { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
   .range-track { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #E3F2F1, #EDE7DA); margin: 6px 0 4px; }
   .range-pin { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: 3px solid #fff;
@@ -292,12 +292,12 @@ function buildCard(ind, s) {
       <div class="stat"><div class="stat-k">1년 전보다</div><div class="stat-v">${chgHtml}</div></div>
       <div class="stat"><div class="stat-k">${periodLabel} 평균</div><div class="stat-v">${fmt(avg, ind.dec)}${u}</div></div>
     </div>
-    <div class="range" aria-label="${periodLabel} 범위 안에서 지금 위치">
-      <div class="range-k"><span>${periodLabel} 최저 ${fmt(min, ind.dec)}${u}</span><span>최고 ${fmt(max, ind.dec)}${u}</span></div>
-      <div class="range-track"><span class="range-pin" style="left:${(pos * 100).toFixed(1)}%"></span></div>
-      <div class="range-note">지금 값은 ${periodLabel} 동안의 날들 중 <b>${Math.round(below * 100)}%</b>보다 높거나 같아요.</div>
-    </div>
     <div class="chart-top"><span class="lbl">그래프 기간</span><div class="seg" role="group" aria-label="${ind.name} 그래프 기간 선택">${[1,3,5,10].map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===1}">${y}년</button>`).join("")}</div></div>
+    <div class="range">
+      <div class="range-k"><span class="r-min"></span><span class="r-max"></span></div>
+      <div class="range-track"><span class="range-pin"></span></div>
+      <div class="range-note"></div>
+    </div>
     <div class="chart"><svg role="img" aria-label="${ind.name} 그래프"></svg><div class="tip"></div></div>
     <div class="legend"><span><i></i>${ind.name}</span><span><i class="a"></i><span class="avg-lbl">1년 평균</span></span></div>
     ${ind.note ? `<div class="note-data">※ ${ind.note}</div>` : ""}`;
@@ -326,6 +326,16 @@ function drawChart(card, ind, s, YEARS) {
   // 고른 기간의 평균 (솎기 전 전체 일별 값 기준)
   const avg = idx.reduce((a, i) => a + s.v[i], 0) / idx.length;
   const haveY = (lastD - parse(s.d[idx[0]])) / (365.25 * 864e5);
+  // 가로 게이지 바: 고른 기간 기준
+  const vals = idx.map(i => s.v[i]), cur = s.v[s.v.length - 1];
+  const rmin = Math.min(...vals), rmax = Math.max(...vals);
+  const below = vals.filter(v => v <= cur).length / vals.length;
+  const uu = ind.unit === "pt" ? "" : ind.unit;
+  const pl = haveY < YEARS - 0.5 ? `최근 ${Math.round(haveY)}년` : `${YEARS}년`;
+  card.querySelector(".r-min").textContent = `${pl} 최저 ${fmt(rmin, ind.dec)}${uu}`;
+  card.querySelector(".r-max").textContent = `최고 ${fmt(rmax, ind.dec)}${uu}`;
+  card.querySelector(".range-pin").style.left = ((rmax > rmin ? (cur - rmin) / (rmax - rmin) : 0.5) * 100).toFixed(1) + "%";
+  card.querySelector(".range-note").innerHTML = `지금 값은 ${pl} 동안의 날들 중 <b>${Math.round(below * 100)}%</b>보다 높거나 같아요.`;
   card.querySelector(".avg-lbl").textContent = (haveY < YEARS - 0.5 ? `최근 ${Math.round(haveY)}년` : `${YEARS}년`) + ` 평균 ${fmt(avg, ind.dec)}${ind.unit === "pt" ? "" : ind.unit}`;
   // 기간이 길면 점을 솎아서 가볍게
   const step = Math.max(1, Math.floor(idx.length / 520));
