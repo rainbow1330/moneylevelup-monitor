@@ -32,7 +32,7 @@
     font-feature-settings: "tnum"; line-height: 1.55; word-break: keep-all;
   }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-  header.top { padding: 36px 0 18px; }
+  header.top { padding-top: 40px; padding-bottom: 22px; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
   .brand svg { width: 26px; height: 26px; }
   h1 { font-size: clamp(26px, 4.2vw, 38px); font-weight: 800; margin: 8px 0 6px; letter-spacing: -0.02em; }
@@ -53,7 +53,7 @@
   .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
   .seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  main { padding: 22px 0 40px; }
+  main.wrap { padding-top: 22px; padding-bottom: 32px; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 20px 14px;
     box-shadow: 0 1px 2px rgba(31,42,68,.04); display: flex; flex-direction: column; min-width: 0; }
@@ -100,16 +100,19 @@
   .legend i.a { border-top: 1.5px dashed var(--muted); }
   .note-data { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
-  footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
-  footer p { margin: 4px 0; }
+  footer { padding-top: 8px; padding-bottom: 48px; color: var(--muted); font-size: 13.5px; }
+  footer .foot-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  footer p { margin: 0; }
+  footer p + p { margin-top: 10px; }
   .err { background: #FDECEC; color: #8A2A27; border-radius: 12px; padding: 14px; }
 
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 520px) {
-    .wrap { padding: 0 14px; }
-    header.top { padding-top: 24px; }
+    .wrap { padding-left: 18px; padding-right: 18px; }
+    footer .foot-box { padding: 18px; }
+    header.top { padding-top: 28px; padding-bottom: 20px; }
     .chart-top .lbl { display: none; }
     .seg { width: 100%; }
     .seg button { flex: 1; padding: 8px 0; }
@@ -135,8 +138,10 @@
 </main>
 
 <footer class="wrap">
+ <div class="foot-box">
   <p>이 페이지는 투자 권유가 아니라, 시장 상황을 차분하게 확인하기 위한 참고 자료예요.</p>
   <p>데이터: Yahoo Finance(주가지수·달러 지수·VIX), 미국 세인트루이스 연준 FRED(금리·스프레드). 미국 휴장일에는 숫자가 바뀌지 않아요.</p>
+ </div>
 </footer>
 
 <script>
