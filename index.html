@@ -12,10 +12,10 @@
   :root {
     --bg: #FFFFFF;
     --card: #FFFFFF;
-    --ink: #2E9B47;
-    --ink-2: #4FA865;
-    --muted: #7FBF8F;
-    --line: #E1EFE4;
+    --ink: #22303F;
+    --ink-2: #4B5563;
+    --muted: #6B7280;
+    --line: #E3E8EF;
     --grid: #EEF1F5;
     --axis: #9CA3AF;
     --accent: #2E9B47;
@@ -430,12 +430,12 @@ function gaugeSvg(val) {               // val 1~5
     const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r), [x3, y3] = pt(a0, r);
     g += `<path d="M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 0 0 ${x3},${y3} Z" fill="${L.c}"/>`;
     const [tx, ty] = pt(180 - (i + 0.5) * 36, R + 16);
-    g += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#4FA865">${L.n}</text>`;
+    g += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#4B5563">${L.n}</text>`;
   });
   const ang = 180 - (val - 1) / 4 * 180;
   const [nx, ny] = pt(ang, R - 10);
-  g += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#2E9B47" stroke-width="5" stroke-linecap="round"/>`;
-  g += `<circle cx="${cx}" cy="${cy}" r="10" fill="#2E9B47"/><circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>`;
+  g += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#22303F" stroke-width="5" stroke-linecap="round"/>`;
+  g += `<circle cx="${cx}" cy="${cy}" r="10" fill="#22303F"/><circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>`;
   return `<svg viewBox="0 0 320 178" role="img" aria-label="시장 온도 나침반 ${val.toFixed(1)}점">${g}</svg>`;
 }
 
@@ -457,7 +457,7 @@ function buildCompass(series) {
       <div class="gauge">
         ${gaugeSvg(avg)}
         <div class="g-score">${avg.toFixed(1)}<small> / 5</small></div>
-        <span class="g-level" style="background:${L.bg};color:#2E9B47">지금은 <span style="color:${L.c === "#BDB6A6" ? "#6B6455" : L.c}">${L.n}</span></span>
+        <span class="g-level" style="background:${L.bg};color:#22303F">지금은 <span style="color:${L.c === "#BDB6A6" ? "#6B6455" : L.c}">${L.n}</span></span>
         <div class="g-msg" style="background:${L.bg}">${L.msg}</div>
       </div>
       <div>
@@ -467,7 +467,7 @@ function buildCompass(series) {
             <tr><td>${r.c.name}<span class="d">${r.c.dir > 0 ? "높을수록 낙관" : "낮을수록 낙관"}</span></td>
               <td class="v">${fmt(r.cur, r.ind.dec)}${u(r.ind)}<span class="d">${ko(r.lastD)}</span></td>
               <td class="hide-m"><div class="pbar"><i style="left:${(r.greed * 100).toFixed(0)}%"></i></div><div class="pbar-k"><span>공포 쪽</span><span>광기 쪽</span></div></td>
-              <td><span class="chip" style="background:${LEVELS[r.score - 1].bg};color:#2E9B47">${r.score} · ${LEVELS[r.score - 1].n}</span></td></tr>`).join("")}
+              <td><span class="chip" style="background:${LEVELS[r.score - 1].bg};color:#22303F">${r.score} · ${LEVELS[r.score - 1].n}</span></td></tr>`).join("")}
           </tbody>
         </table>
         <div class="cp-how"><b>점수 매기는 법</b> · 지표마다 지금 값이 최근 5년 동안 어디쯤인지 봐요. 가장 낙관적인 20% 구간이면 광기(5점), 그다음 20%는 과열(4점), 가운데는 중립(3점), 그 아래는 불안(2점), 가장 겁먹은 20% 구간이면 공포(1점)예요. 바늘은 5개 점수의 평균이에요. 하이일드 스프레드는 데이터가 3년치라 3년 기준이에요.<br><b>매수·매도 신호가 아니라</b>, 시장 분위기에 휩쓸리지 않도록 확인하는 도구예요.</div>

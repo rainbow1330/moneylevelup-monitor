@@ -1,4 +1,4 @@
-:root{--bg:#FFFFFF;--card:#FFFFFF;--ink:#2E9B47;--ink-2:#4FA865;--muted:#7FBF8F;--line:#E1EFE4;--accent:#2E9B47;--accent-soft:#E7F4EA;--down:#D93A2B}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--ink:#22303F;--ink-2:#4B5563;--muted:#6B7280;--line:#E3E8EF;--accent:#2E9B47;--accent-soft:#E7F4EA;--down:#D93A2B}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body::before{content:"";display:block;width:60px;height:5px;margin:16px auto 0;border-radius:3px;background:linear-gradient(90deg,#1E7FC2 0 22%,transparent 22% 26%,#D93A2B 26% 48%,transparent 48% 52%,#F39A1E 52% 74%,transparent 74% 78%,#2E9B47 78% 100%)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.75;word-break:keep-all}
